@@ -1,0 +1,82 @@
+# Example dashboard — dé Wallbox section
+# Paste into a "sections" view (raw editor) or use as a reference.
+# Requires: tuya-local + the template sensors from wallbox_helpers.yaml
+
+type: grid
+cards:
+  - type: heading
+    heading: Charging — dé Wallbox
+    icon: mdi:ev-station
+  - type: entities
+    entities:
+      - entity: sensor.ev_charger_status
+        name: Status
+        icon: mdi:ev-station
+      - entity: sensor.wallbox_power
+        name: Power
+        icon: mdi:flash
+      - entity: sensor.wallbox_voltage
+        name: Voltage
+        icon: mdi:sine-wave
+      - entity: sensor.wallbox_current
+        name: Current
+        icon: mdi:current-ac
+      - entity: sensor.wallbox_session_energy
+        name: Session energy
+        icon: mdi:battery-charging
+      - entity: sensor.wallbox_temperature
+        name: Temperature
+        icon: mdi:thermometer
+      - type: divider
+      - entity: number.ev_charger_charge_current
+        name: Charge current (6–16 A)
+      - entity: number.ev_charger_maximum_current
+        name: Maximum current
+      - entity: select.ev_charger_plug_in_action
+        name: Plug-in action
+  - type: grid
+    columns: 4
+    square: false
+    cards:
+      - type: tile
+        entity: button.ev_charger_charge
+        name: Start
+        icon: mdi:play-circle
+        color: green
+        hide_state: true
+      - type: tile
+        entity: button.ev_charger_stop
+        name: Stop
+        icon: mdi:stop-circle
+        color: red
+        hide_state: true
+      - type: tile
+        entity: button.ev_charger_refresh
+        name: Refresh
+        icon: mdi:refresh
+        hide_state: true
+      - type: tile
+        entity: switch.ev_charger_unearthed
+        name: Unearthed
+        icon: mdi:ground
+  # Reset/Restart only appear on fault
+  - type: grid
+    columns: 2
+    square: false
+    visibility:
+      - condition: state
+        entity: sensor.ev_charger_status
+        state: fault
+    cards:
+      - type: tile
+        entity: button.ev_charger_reset
+        name: Reset alarm
+        icon: mdi:alarm-light-off
+        color: amber
+        hide_state: true
+      - type: tile
+        entity: button.ev_charger_restart
+        name: Restart
+        icon: mdi:restart
+        color: amber
+        hide_state: true

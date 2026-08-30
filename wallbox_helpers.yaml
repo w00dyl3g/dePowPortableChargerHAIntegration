@@ -1,0 +1,60 @@
+# Template sensors for dé Wallbox live metrics (GD portable, 3.7 kW)
+#
+# Add to configuration.yaml (the "template:" key must exist only once at root
+# level), or include with:
+#   template: !include wallbox_helpers.yaml
+# (in that case remove the "template:" line from this file)
+#
+# Metrics come from DP 102 (JSON), exposed by tuya-local as the "metrics"
+# attribute of sensor.ev_charger_status. Observed structure:
+#   {"L1":[2170,78,17],"t":490,"p":17,"d":43970,"e":18}
+#   L1 = [voltage x10, current x10, power x10 (kW)], t = temperature x10,
+#   e = session energy x10 (kWh)
+#
+# If your status entity has a different name, adjust it in the templates.
+
+template:
+  - sensor:
+      - name: "Wallbox Voltage"
+        unique_id: wallbox_voltage
+        unit_of_measurement: "V"
+        device_class: voltage
+        state_class: measurement
+        icon: mdi:sine-wave
+        state: "{{ state_attr('sensor.ev_charger_status', 'metrics').L1[0] | float(0) / 10 }}"
+        availability: "{{ state_attr('sensor.ev_charger_status', 'metrics') is mapping }}"
+
+      - name: "Wallbox Current"
+        unique_id: wallbox_current
+        unit_of_measurement: "A"
+        device_class: current
+        state_class: measurement
+        icon: mdi:current-ac
+        state: "{{ state_attr('sensor.ev_charger_status', 'metrics').L1[1] | float(0) / 10 }}"
+        availability: "{{ state_attr('sensor.ev_charger_status', 'metrics') is mapping }}"
+
+      - name: "Wallbox Power"
+        unique_id: wallbox_power
+        unit_of_measurement: "kW"
+        device_class: power
+        state_class: measurement
+        icon: mdi:flash
+        state: "{{ state_attr('sensor.ev_charger_status', 'metrics').L1[2] | float(0) / 10 }}"
+        availability: "{{ state_attr('sensor.ev_charger_status', 'metrics') is mapping }}"
+
+      - name: "Wallbox Session Energy"
+        unique_id: wallbox_session_energy
+        unit_of_measurement: "kWh"
+        device_class: energy
+        icon: mdi:battery-charging
+        state: "{{ state_attr('sensor.ev_charger_status', 'metrics').e | float(0) / 10 }}"
+        availability: "{{ state_attr('sensor.ev_charger_status', 'metrics') is mapping }}"
+
+      - name: "Wallbox Temperature"
+        unique_id: wallbox_temperature
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        icon: mdi:thermometer
+        state: "{{ state_attr('sensor.ev_charger_status', 'metrics').t | float(0) / 10 }}"
+        availability: "{{ state_attr('sensor.ev_charger_status', 'metrics') is mapping }}"
