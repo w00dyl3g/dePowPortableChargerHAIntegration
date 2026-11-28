@@ -10,6 +10,7 @@
 #   {"L1":[2170,78,17],"t":490,"p":17,"d":43970,"e":18}
 #   L1 = [voltage x10, current x10, power x10 (kW)], t = temperature x10,
 #   e = session energy x10 (kWh)
+#   d = session duration (seconds, approx.)
 #
 # If your status entity has a different name, adjust it in the templates.
 
@@ -48,6 +49,14 @@ template:
         device_class: energy
         icon: mdi:battery-charging
         state: "{{ state_attr('sensor.ev_charger_status', 'metrics').e | float(0) / 10 }}"
+        availability: "{{ state_attr('sensor.ev_charger_status', 'metrics') is mapping }}"
+
+      - name: "Wallbox Session Duration"
+        unique_id: wallbox_session_duration
+        unit_of_measurement: "mins"
+        device_class: duration
+        icon: mdi:timer
+        state: "{{ (state_attr('sensor.ev_charger_status', 'metrics').d / 60) | round(0, 'floor') }}"
         availability: "{{ state_attr('sensor.ev_charger_status', 'metrics') is mapping }}"
 
       - name: "Wallbox Temperature"
