@@ -56,7 +56,7 @@ template:
         unit_of_measurement: "mins"
         device_class: duration
         icon: mdi:timer
-        state: "{{ (state_attr('sensor.ev_charger_status', 'metrics').d / 60) | round(0, 'floor') }}"
+        state: "{{ (state_attr('sensor.ev_charger_status', 'metrics').d / 600) | round(0, 'floor') }}"
         availability: "{{ state_attr('sensor.ev_charger_status', 'metrics') is mapping }}"
 
       - name: "Wallbox Temperature"
